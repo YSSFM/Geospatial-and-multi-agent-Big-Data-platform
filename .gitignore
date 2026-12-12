@@ -1,0 +1,29 @@
+# Données lourdes (ne jamais pousser)
+data/*
+!data/.gitkeep
+!data/README.md
+
+# Secrets et configuration locale
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Spark / Hadoop / Docker (volumes locaux)
+spark-warehouse/
+metastore_db/
+derby.log
+volumes/
+*.log
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
