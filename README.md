@@ -97,7 +97,7 @@ cd <NOM_DU_DEPOT>
 |---|---|---|
 | (nom) | 1. Infrastructure et ingestion | rôle 2 |
 | (nom) | 2. Traitement des données | rôle 1 |
-| (nom) | 3. Machine Learning | rôle 4 |
+| Youssouf | 3. Machine Learning | rôle 4 |
 | (nom) | 4. Restitution et agents | rôle 3 |
 
 ## 8. Règles de travail
