@@ -27,3 +27,7 @@ volumes/
 Thumbs.db
 .idea/
 .vscode/
+*.pbf
+*.gpkg
+*.shp
+*.xlsx
