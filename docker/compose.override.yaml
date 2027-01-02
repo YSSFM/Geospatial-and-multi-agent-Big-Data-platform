@@ -1,0 +1,20 @@
+# Merged automatically with compose.yaml
+services:
+  postgres:
+    image: postgres:16
+    profiles: [streaming, processing]
+    environment:
+      POSTGRES_USER: iceberg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: iceberg
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  hadoop-master:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./spark:/opt/spark-jobs:ro
+
+volumes:
+  pgdata:

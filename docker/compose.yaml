@@ -1,0 +1,83 @@
+name: bigdata
+
+services:
+  hadoop-master:
+    image: elmendili/bigdata-hadoop:first
+    hostname: hadoop-master
+    profiles: [storage, streaming, processing]
+    command:
+      - bash
+      - -c
+      - "[ -f /root/hdfs/namenode/current/VERSION ] || hdfs namenode -format -nonInteractive; exec hdfs namenode"
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    ports: ["9870:9870"]
+    volumes:
+      - namenode:/root/hdfs/namenode
+      - ./config/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml:ro
+
+  hadoop-slave1:
+    image: elmendili/bigdata-hadoop:first
+    hostname: hadoop-slave1
+    profiles: [storage, streaming, processing]
+    command: ["bash", "-c", "exec hdfs datanode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes:
+      - datanode:/root/hdfs/datanode
+      - ./config/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml:ro
+
+  kafka:
+    image: elmendili/bigdata-hadoop:first
+    hostname: kafka
+    profiles: [streaming]
+    command:
+      - bash
+      - -c
+      - "[ -f /var/kafka-data/meta.properties ] || kafka-storage.sh format -t $$(kafka-storage.sh random-uuid) -c /opt/config/kraft.properties; exec kafka-server-start.sh /opt/config/kraft.properties"
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafkadata:/var/kafka-data
+      - ./config/kraft.properties:/opt/config/kraft.properties:ro
+
+  generator:
+    image: python:3.11-slim
+    profiles: [tools]
+    working_dir: /app
+    command: ["sh", "-c", "pip install -q kafka-python==2.0.2 && python generate_events.py"]
+    environment:
+      MESSAGE_COUNT: ${MESSAGE_COUNT:-100}
+    volumes:
+      - ./generator:/app:ro
+
+  nifi:
+    image: apache/nifi:1.28.1
+    profiles: [storage]
+    ports: ["8443:8443"]
+    environment:
+      SINGLE_USER_CREDENTIALS_USERNAME: admin
+      SINGLE_USER_CREDENTIALS_PASSWORD: ${NIFI_PASSWORD}
+      NIFI_JVM_HEAP_INIT: 512m
+      NIFI_JVM_HEAP_MAX: 1g
+    volumes:
+      - nificonf:/opt/nifi/nifi-current/conf
+      - ./config:/opt/hadoop-conf:ro
+      - ./data/input:/data/input:ro
+
+  airflow:
+    image: apache/airflow:2.10.4
+    profiles: [orchestration]
+    command: standalone
+    ports: ["8080:8080"]
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./data/input:/opt/airflow/data/input:ro
+
+volumes:
+  namenode:
+  datanode:
+  kafkadata:
+  nificonf:
