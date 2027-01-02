@@ -1,0 +1,15 @@
+services:
+  pg:
+    image: postgres:16.4
+    container_name: pg
+    environment:
+      POSTGRES_USER: iceberg
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: iceberg
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+volumes: {pgdata: {}}
+networks:
+  default:
+    name: hadoop
+    external: true
