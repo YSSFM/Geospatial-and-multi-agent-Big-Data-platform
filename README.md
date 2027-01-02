@@ -61,11 +61,11 @@ mesures.md    toutes les mesures réelles (date, machine, commande)
 | Routes | OpenStreetMap | ODbL : attribution obligatoire |
 | Flux d'activité | **Simulé** (script Python) | Données fictives |
 
-Aucune donnée personnelle n'est utilisée. Procédure de téléchargement : voir `data/README.md` (à compléter).
+Aucune donnée personnelle n'est utilisée. Procédure de téléchargement : voir `data/README.md`.
 
 ## 5. Versions utilisées
 
-À remplir dès la phase 1 (elles doivent être compatibles entre elles) :
+elles doivent être compatibles entre elles :
 
 | Outil | Version |
 |---|---|
